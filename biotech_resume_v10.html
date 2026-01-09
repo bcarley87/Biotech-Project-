@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIOTECH_DB_V9 // CANDIDATE_FILE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600&family=Inter:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-core: #0a0f14;
+            --bg-panel: #0d1117;
+            --bg-card: #131a22;
+            --bg-hover: #1a232e;
+            --text-primary: #e0e6ed;
+            --text-secondary: #8b949e;
+            --text-dim: #484f58;
+            --accent-cyan: #0891b2;
+            --accent-cyan-bright: #22d3ee;
+            --accent-cyan-dim: rgba(8, 145, 178, 0.2);
+            --accent-alert: #e11d48;
+            --accent-success: #059669;
+            --accent-warning: #eab308;
+            --border-dim: #1e3a5f;
+            --border-bright: #0891b2;
+            --shadow-glow: 0 0 30px rgba(8, 145, 178, 0.15);
+            --radius-lg: 8px;
+            --radius-md: 6px;
+            --font-mono: 'IBM Plex Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            background-color: var(--bg-core);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 5px var(--accent-success); }
+            50% { box-shadow: 0 0 15px var(--accent-success); }
+        }
+
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(to bottom,
+                    rgba(255, 255, 255, 0),
+                    rgba(255, 255, 255, 0) 50%,
+                    rgba(0, 0, 0, 0.1) 50%,
+                    rgba(0, 0, 0, 0.1));
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.2;
+        }
+
+        .terminal-container {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-dim);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .terminal-header {
+            background: linear-gradient(90deg, #1e3a5f 0%, var(--bg-panel) 100%);
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border-dim);
+        }
+
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .terminal-dot.red { background: #e11d48; }
+        .terminal-dot.yellow { background: #eab308; }
+        .terminal-dot.green { background: #059669; }
+
+        .terminal-title {
+            flex: 1;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+        }
+
+        /* LOGIN LAYER */
+        #login-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-core);
+            z-index: 200000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: var(--font-mono);
+            transition: opacity 1s ease;
+        }
+
+        #login-layer .terminal-container {
+            width: 90%;
+            max-width: 700px;
+        }
+
+        .terminal-body {
+            padding: 2rem;
+            min-height: 280px;
+        }
+
+        .login-prompt {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+
+        .login-prompt .system-text { color: var(--accent-success); }
+        .login-prompt .highlight { color: var(--accent-cyan); }
+
+        .input-line {
+            display: flex;
+            align-items: center;
+            margin-top: 1.5rem;
+            gap: 0.5rem;
+        }
+
+        .input-line label {
+            color: var(--accent-cyan);
+            font-size: 0.85rem;
+        }
+
+        .input-line input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            outline: none;
+            flex: 1;
+        }
+
+        .cursor-blink {
+            display: inline-block;
+            width: 8px;
+            height: 16px;
+            background: var(--accent-cyan);
+            animation: blink 1s infinite;
+        }
+
+        /* RECORDS LAYER */
+        #records-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-core);
+            z-index: 150000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: var(--font-mono);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        #records-layer .terminal-container {
+            width: 90%;
+            max-width: 700px;
+        }
+
+        .records-header {
+            background: linear-gradient(90deg, #1e3a5f 0%, var(--bg-panel) 100%);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-dim);
+        }
+
+        .records-header h2 {
+            color: var(--accent-cyan);
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            margin-bottom: 0.25rem;
+        }
+
+        .records-header p {
+            color: var(--text-dim);
+            font-size: 0.7rem;
+        }
+
+        .records-list {
+            padding: 1rem 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .student-row {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .student-row:hover {
+            background: var(--accent-cyan-dim);
+            border-left-color: var(--accent-cyan);
+        }
+
+        .student-row.target:hover {
+            background: rgba(5, 150, 105, 0.15);
+            border-left-color: var(--accent-success);
+        }
+
+        .student-row .index {
+            color: var(--text-dim);
+            font-size: 0.75rem;
+            width: 40px;
+        }
+
+        .student-row .name {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            flex: 1;
+        }
+
+        .student-row.target .name {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .student-row .status {
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+        }
+
+        .student-row .arrow {
+            color: var(--text-dim);
+            margin-left: 1rem;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .student-row:hover .arrow {
+            opacity: 1;
+            color: var(--accent-cyan);
+        }
+
+        .access-denied-msg {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(225, 29, 72, 0.95);
+            color: #fff;
+            padding: 1rem 2rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            z-index: 160000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .access-denied-msg.show { opacity: 1; }
+
+        .records-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-dim);
+            color: var(--text-dim);
+            font-size: 0.65rem;
+            text-align: center;
+        }
+
+        /* FILE LOADING */
+        #file-loading-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-core);
+            z-index: 140000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: var(--font-mono);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .file-loading-text {
+            color: var(--accent-cyan);
+            font-size: 1rem;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+
+        .loading-bar-container {
+            width: 300px;
+            height: 4px;
+            background: var(--border-dim);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .loading-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-cyan);
+            transition: width 0.3s ease;
+        }
+
+        /* BOOT SEQUENCE */
+        #boot-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-core);
+            z-index: 100000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: var(--font-mono);
+            padding: 2rem;
+        }
+
+        #boot-layer .terminal-container {
+            width: 90%;
+            max-width: 800px;
+        }
+
+        .boot-terminal-body {
+            padding: 1.5rem;
+            min-height: 350px;
+            max-height: 450px;
+            overflow-y: auto;
+        }
+
+        .terminal-line {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.6;
+            opacity: 0;
+            animation: fadeInUp 0.3s forwards;
+        }
+
+        .terminal-line.highlight { color: var(--accent-cyan); font-weight: 600; }
+        .terminal-line.error { color: var(--accent-alert); }
+        .terminal-line.success { color: var(--accent-success); }
+
+        /* ============================================
+           MAIN INTERFACE - FULL SCREEN LAYOUT
+           ============================================ */
+        #main-interface {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 0.6rem;
+            padding: 0.75rem;
+        }
+
+        /* TOP BAR - Compact */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-dim);
+            border-radius: var(--radius-lg);
+        }
+
+        .top-bar .terminal-dots {
+            display: flex;
+            gap: 0.4rem;
+            margin-right: 0.75rem;
+        }
+
+        .top-bar .terminal-dots .terminal-dot {
+            width: 10px;
+            height: 10px;
+        }
+
+        .top-bar .status-indicator {
+            width: 6px;
+            height: 6px;
+            background-color: var(--accent-success);
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .top-bar .title {
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+        }
+
+        .top-bar .spacer { flex: 1; }
+
+        .top-bar .display-mode {
+            color: var(--accent-warning);
+            font-size: 0.55rem;
+            letter-spacing: 1px;
+            padding: 0.2rem 0.45rem;
+            border: 1px solid var(--accent-warning);
+            border-radius: 3px;
+            margin-right: 1rem;
+        }
+
+        .top-bar .subject-info {
+            color: var(--text-primary);
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* ============================================
+           3-COLUMN PANEL LAYOUT - FILLS VIEWPORT
+           ============================================ */
+        .panel-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+            min-height: 0;
+            height: 100%;
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-dim);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 0;
+            height: 100%;
+        }
+
+        /* PANEL HEADER - LARGER TITLES */
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.85rem 1rem;
+            background: linear-gradient(90deg, rgba(30, 58, 95, 0.4) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border-dim);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .panel-header:hover {
+            background: linear-gradient(90deg, rgba(30, 58, 95, 0.7) 0%, transparent 100%);
+        }
+
+        .panel-header.active {
+            background: linear-gradient(90deg, rgba(8, 145, 178, 0.3) 0%, transparent 100%);
+            border-bottom-color: var(--accent-cyan);
+        }
+
+        .panel-header .dots {
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .panel-header .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        /* LARGER COLUMN TITLES */
+        .panel-header .title {
+            flex: 1;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            transition: color 0.2s ease;
+        }
+
+        .panel-header:hover .title,
+        .panel-header.active .title {
+            color: var(--accent-cyan);
+        }
+
+        .panel-header .status-tag {
+            color: var(--text-dim);
+            font-size: 0.6rem;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+        }
+
+        .panel-header:hover .status-tag {
+            color: var(--accent-cyan);
+        }
+
+        .panel-header.active .status-tag {
+            color: var(--accent-success);
+        }
+
+        /* PANEL BODY - FILLS REMAINING SPACE */
+        .panel-body {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        .panel-idle {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .panel-idle .idle-icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            opacity: 0.3;
+        }
+
+        .panel-content {
+            display: none;
+            padding: 1.25rem;
+            animation: fadeInUp 0.3s ease;
+            height: 100%;
+        }
+
+        .panel-content.active {
+            display: block;
+        }
+
+        /* ============================================
+           PANEL CONTENT - LARGER HEADINGS
+           ============================================ */
+        
+        /* Section Title (e.g., PROFILE OVERVIEW) - LARGER */
+        .section-title {
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+            letter-spacing: 1px;
+        }
+
+        .section-desc {
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            line-height: 1.55;
+            margin-bottom: 1.25rem;
+        }
+
+        /* Section Labels (e.g., KEY CAPABILITIES) - LARGER */
+        .section-label {
+            color: var(--accent-cyan);
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.35rem;
+            border-bottom: 1px solid var(--border-dim);
+        }
+
+        .section-label:first-child {
+            margin-top: 0;
+        }
+
+        .panel-content ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .panel-content ul li {
+            margin-bottom: 0.35rem;
+            font-size: 0.78rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            padding-left: 0.75rem;
+            position: relative;
+        }
+
+        .panel-content ul li::before {
+            content: "–";
+            color: var(--text-dim);
+            position: absolute;
+            left: 0;
+            font-size: 0.65rem;
+        }
+
+        /* Context Blocks - Better Spacing */
+        .context-block {
+            margin-bottom: 1rem;
+            padding: 0.85rem;
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            border-left: 2px solid var(--accent-cyan);
+        }
+
+        /* Context Title - LARGER */
+        .context-block .context-title {
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.78rem;
+            margin-bottom: 0.55rem;
+            letter-spacing: 0.5px;
+            line-height: 1.4;
+        }
+
+        .context-block .context-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.2rem;
+            font-size: 0.72rem;
+        }
+
+        .context-block .context-row .label {
+            color: var(--text-dim);
+            min-width: 85px;
+            flex-shrink: 0;
+        }
+
+        .context-block .context-row .value {
+            color: var(--text-secondary);
+        }
+
+        .summary-note {
+            margin-top: 1rem;
+            padding: 0.65rem 0.85rem;
+            background: var(--accent-cyan-dim);
+            border-radius: var(--radius-md);
+            font-size: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .summary-note strong {
+            color: var(--accent-cyan);
+        }
+
+        .final-assessment {
+            margin-top: 1rem;
+            padding: 0.65rem 0.85rem;
+            background: rgba(5, 150, 105, 0.15);
+            border-radius: var(--radius-md);
+            border-left: 2px solid var(--accent-success);
+            font-size: 0.8rem;
+            color: var(--accent-success);
+            font-weight: 600;
+        }
+
+        /* FOOTER - Compact */
+        .footer-bar {
+            display: flex;
+            align-items: center;
+            padding: 0.45rem 1rem;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-dim);
+            border-radius: var(--radius-lg);
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            justify-content: space-between;
+        }
+
+        .footer-bar .status {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .footer-bar .status::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            background: var(--accent-success);
+            border-radius: 50%;
+        }
+
+        .footer-bar .actions {
+            display: flex;
+            gap: 0.6rem;
+        }
+
+        .footer-btn {
+            background: transparent;
+            border: 1px solid var(--border-dim);
+            color: var(--text-dim);
+            font-family: var(--font-mono);
+            font-size: 0.58rem;
+            padding: 0.35rem 0.6rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .footer-btn:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .footer-btn.primary {
+            background: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            color: #fff;
+        }
+
+        .footer-btn.primary:hover {
+            background: var(--accent-cyan-bright);
+            border-color: var(--accent-cyan-bright);
+        }
+
+        .footer-btn.primary:disabled {
+            background: var(--text-dim);
+            border-color: var(--text-dim);
+            cursor: not-allowed;
+        }
+
+        /* ARCHIVE MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 15, 20, 0.95);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-dim);
+            border-radius: var(--radius-lg);
+            max-width: 900px;
+            width: 90%;
+            max-height: 85vh;
+            overflow: hidden;
+            position: relative;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1rem;
+            background: linear-gradient(90deg, rgba(30, 58, 95, 0.5) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border-dim);
+        }
+
+        .modal-header .dots {
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .modal-header .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .modal-header h3 {
+            flex: 1;
+            color: var(--accent-cyan);
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--accent-alert);
+        }
+
+        .modal-body {
+            padding: 1.25rem;
+            overflow-y: auto;
+            max-height: calc(85vh - 55px);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            line-height: 1.5;
+        }
+
+        .archive-section {
+            margin-bottom: 1.25rem;
+        }
+
+        .archive-section h4 {
+            color: var(--accent-cyan);
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            margin-bottom: 0.6rem;
+            padding-bottom: 0.3rem;
+            border-bottom: 1px solid var(--border-dim);
+        }
+
+        .archive-entry {
+            margin-bottom: 0.85rem;
+            padding-left: 0.65rem;
+            border-left: 1px solid var(--border-dim);
+        }
+
+        .archive-entry .entry-title {
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        .archive-entry .entry-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+        }
+
+        .archive-entry .entry-date {
+            color: var(--text-dim);
+            font-size: 0.65rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .archive-entry ul {
+            margin-top: 0.3rem;
+        }
+
+        .archive-entry ul li {
+            font-size: 0.7rem;
+        }
+
+        /* SYNTHESIS CANVAS */
+        #synthesis-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        #outro-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-core);
+            z-index: 99999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        #contact-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-core);
+            z-index: 100000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 2s ease;
+        }
+
+        #contact-layer .terminal-container {
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .contact-body {
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .contact-body h2 {
+            color: var(--accent-cyan);
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+        }
+
+        .contact-body .contact-item {
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .contact-body .contact-item span {
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1100px) {
+            .panel-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(3, 1fr);
+            }
+
+            .panel-header .title {
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-bar .display-mode {
+                display: none;
+            }
+
+            #main-interface {
+                padding: 0.5rem;
+                gap: 0.4rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .top-bar .subject-info {
+                display: none;
+            }
+
+            .panel-header {
+                padding: 0.65rem 0.85rem;
+            }
+
+            .panel-header .title {
+                font-size: 0.7rem;
+            }
+
+            .panel-content {
+                padding: 1rem;
+            }
+
+            .section-title {
+                font-size: 0.8rem;
+            }
+
+            .section-label {
+                font-size: 0.68rem;
+            }
+
+            .footer-bar .actions {
+                gap: 0.4rem;
+            }
+
+            .footer-btn {
+                font-size: 0.52rem;
+                padding: 0.28rem 0.45rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="scanlines"></div>
+
+    <!-- LOGIN LAYER -->
+    <div id="login-layer">
+        <div class="terminal-container">
+            <div class="terminal-header">
+                <div class="terminal-dot red"></div>
+                <div class="terminal-dot yellow"></div>
+                <div class="terminal-dot green"></div>
+                <span class="terminal-title">ADMISSIONS_TERMINAL — SIMULATION</span>
+            </div>
+            <div class="terminal-body">
+                <div class="login-prompt">
+                    <p><span class="system-text">[SYSTEM]</span> U OF T BIOTECHNOLOGY ADMISSIONS</p>
+                    <p><span class="system-text">[SYSTEM]</span> CANDIDATE RECORDS DATABASE v9.3.1</p>
+                    <p style="margin-top: 1.5rem;"><span class="highlight">></span> Initializing secure connection...</p>
+                    <p><span class="highlight">></span> Press any key to authenticate...</p>
+                </div>
+                <div class="input-line">
+                    <label>AGENT_ID:</label>
+                    <input type="text" id="login-id" readonly value="">
+                    <span class="cursor-blink" id="login-cursor"></span>
+                </div>
+                <div class="input-line" style="opacity: 0;" id="pass-line">
+                    <label>ACCESS_KEY:</label>
+                    <input type="password" id="login-pass" readonly value="">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STUDENT RECORDS LAYER -->
+    <div id="records-layer">
+        <div class="terminal-container">
+            <div class="records-header">
+                <h2>// CANDIDATE_RECORDS_2025</h2>
+                <p>Master of Biotechnology — Digital Health Technologies</p>
+            </div>
+            <div class="records-list" id="records-list"></div>
+            <div class="records-footer">
+                SELECT A CANDIDATE FILE TO VIEW — CLEARANCE LEVEL 5 REQUIRED
+            </div>
+        </div>
+    </div>
+
+    <!-- ACCESS DENIED -->
+    <div class="access-denied-msg" id="access-denied">
+        ⛔ ACCESS DENIED — FILE REDACTED
+    </div>
+
+    <!-- FILE LOADING -->
+    <div id="file-loading-layer">
+        <div class="file-loading-text">DECRYPTING CANDIDATE FILE...</div>
+        <div class="loading-bar-container">
+            <div class="loading-bar" id="loading-bar"></div>
+        </div>
+    </div>
+
+    <!-- BOOT SEQUENCE -->
+    <div id="boot-layer">
+        <div class="terminal-container">
+            <div class="terminal-header">
+                <div class="terminal-dot red"></div>
+                <div class="terminal-dot yellow"></div>
+                <div class="terminal-dot green"></div>
+                <span class="terminal-title">SYSTEM // BOOT_SEQUENCE</span>
+            </div>
+            <div class="boot-terminal-body" id="terminal-output"></div>
+        </div>
+    </div>
+
+    <!-- MAIN INTERFACE -->
+    <div id="main-interface">
+        <div class="top-bar">
+            <div class="terminal-dots">
+                <div class="terminal-dot red"></div>
+                <div class="terminal-dot yellow"></div>
+                <div class="terminal-dot green"></div>
+            </div>
+            <div class="status-indicator"></div>
+            <span class="title">CANDIDATE_EVALUATION</span>
+            <div class="spacer"></div>
+            <span class="display-mode">DISPLAY MODE: PRIORITY HIGHLIGHTS</span>
+            <span class="subject-info">BARRETT CARLEY</span>
+        </div>
+
+        <!-- 3-COLUMN PANEL LAYOUT -->
+        <div class="panel-container">
+            <!-- PANEL 01: CANDIDATE PROFILE -->
+            <div class="panel">
+                <div class="panel-header" id="header-profile" onclick="togglePanel('profile')">
+                    <div class="dots">
+                        <div class="dot red"></div>
+                        <div class="dot yellow"></div>
+                        <div class="dot green"></div>
+                    </div>
+                    <span class="title">01 // CANDIDATE_PROFILE</span>
+                    <span class="status-tag">[LOAD]</span>
+                </div>
+                <div class="panel-body">
+                    <div class="panel-idle" id="idle-profile">
+                        <div class="idle-icon">◇</div>
+                        <div>MODULE IDLE</div>
+                    </div>
+                    <div class="panel-content" id="content-profile">
+                        <div class="section-title">PROFILE OVERVIEW</div>
+                        
+                        <div class="section-label">MAJOR EXPERIENCES</div>
+                        <ul>
+                            <li>Thesis Research — AI Diagnostics (Western University)</li>
+                            <li>Clinical Observership — Hospital Diagnostics (Peterborough Regional Health Centre)</li>
+                            <li>Medical Affairs Internship — HEOR & Stakeholder Engagement (Becton, Dickinson and Company)</li>
+                        </ul>
+                        
+                        <div class="section-desc" style="margin-top: 1rem;">
+                            Primary capability: translating technical evidence into deployment-ready decisions.
+                        </div>
+
+                        <div class="section-label">KEY CAPABILITIES — OBSERVED</div>
+                        <ul>
+                            <li>Evidence synthesis across research, clinical, and industry contexts</li>
+                            <li>Cross-domain communication (research ↔ clinicians ↔ leadership)</li>
+                            <li>Constraint-aware problem solving</li>
+                            <li>System-level evaluation of health technologies</li>
+                        </ul>
+
+                        <div class="section-label">CAPABILITY SOURCES</div>
+                        <ul>
+                            <li>AI pathology research — Western University</li>
+                            <li>Clinical diagnostics exposure — Peterborough Regional Health Centre</li>
+                            <li>HEOR and stakeholder communication — Becton, Dickinson and Company</li>
+                        </ul>
+
+                        <div class="section-label">CONSTRAINTS CONSISTENTLY ADDRESSED</div>
+                        <ul>
+                            <li>Clinical trust and interpretability</li>
+                            <li>Workflow and operational friction</li>
+                            <li>Validation and governance requirements</li>
+                        </ul>
+
+                        <div class="summary-note">
+                            <strong>READINESS:</strong> Prepared for system-level digital health evaluation and design.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 02: APPLIED CONTEXTS -->
+            <div class="panel">
+                <div class="panel-header" id="header-contexts" onclick="togglePanel('contexts')">
+                    <div class="dots">
+                        <div class="dot red"></div>
+                        <div class="dot yellow"></div>
+                        <div class="dot green"></div>
+                    </div>
+                    <span class="title">02 // APPLIED_CONTEXTS</span>
+                    <span class="status-tag">[LOAD]</span>
+                </div>
+                <div class="panel-body">
+                    <div class="panel-idle" id="idle-contexts">
+                        <div class="idle-icon">◇</div>
+                        <div>MODULE IDLE</div>
+                    </div>
+                    <div class="panel-content" id="content-contexts">
+                        <div class="section-title">APPLIED HEALTHCARE CONTEXTS</div>
+                        <div class="section-desc">
+                            Hands-on exposure across research, hospital diagnostics, and industry-facing medical affairs.<br><br>
+                            Focus on identifying deployment constraints in real systems.
+                        </div>
+
+                        <div class="context-block">
+                            <div class="context-title">AI DIAGNOSTICS — THESIS RESEARCH (WESTERN UNIVERSITY)</div>
+                            <div class="context-row"><span class="label">DELIVERABLE:</span><span class="value">AI-assisted perineural invasion detection pipeline</span></div>
+                            <div class="context-row"><span class="label">METHODS:</span><span class="value">image embeddings, attention-based models</span></div>
+                            <div class="context-row"><span class="label">CONSTRAINTS:</span><span class="value">interpretability, clinical efficiency</span></div>
+                            <div class="context-row"><span class="label">OUTCOME:</span><span class="value">translational feasibility assessed beyond model performance</span></div>
+                        </div>
+
+                        <div class="context-block">
+                            <div class="context-title">HOSPITAL DIAGNOSTICS — CLINICAL OBSERVERSHIP (PETERBOROUGH REGIONAL HEALTH CENTRE)</div>
+                            <div class="context-row"><span class="label">DELIVERABLE:</span><span class="value">diagnostic validation exposure across lab services</span></div>
+                            <div class="context-row"><span class="label">SYSTEMS:</span><span class="value">microbiology, pathology, ICU/NICU, stewardship</span></div>
+                            <div class="context-row"><span class="label">CONSTRAINTS:</span><span class="value">regulation, throughput, quality control</span></div>
+                            <div class="context-row"><span class="label">OUTCOME:</span><span class="value">systems-level understanding of patient-facing diagnostics</span></div>
+                        </div>
+
+                        <div class="context-block">
+                            <div class="context-title">MEDICAL AFFAIRS & HEOR — INTERNSHIP (BECTON, DICKINSON AND COMPANY)</div>
+                            <div class="context-row"><span class="label">DELIVERABLE:</span><span class="value">HEOR manuscript; leadership and partner presentations</span></div>
+                            <div class="context-row"><span class="label">SYSTEMS:</span><span class="value">economic evidence, clinical adoption, stakeholder alignment</span></div>
+                            <div class="context-row"><span class="label">CONSTRAINTS:</span><span class="value">scale, cost justification, decision authority</span></div>
+                            <div class="context-row"><span class="label">OUTCOME:</span><span class="value">readiness for deployment and commercialization pathways</span></div>
+                        </div>
+
+                        <div class="summary-note">
+                            <strong>SYSTEM SUMMARY:</strong> End-to-end exposure: research → validation → implementation → scale.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 03: PROGRAM ALIGNMENT -->
+            <div class="panel">
+                <div class="panel-header" id="header-alignment" onclick="togglePanel('alignment')">
+                    <div class="dots">
+                        <div class="dot red"></div>
+                        <div class="dot yellow"></div>
+                        <div class="dot green"></div>
+                    </div>
+                    <span class="title">03 // PROGRAM_ALIGNMENT</span>
+                    <span class="status-tag">[LOAD]</span>
+                </div>
+                <div class="panel-body">
+                    <div class="panel-idle" id="idle-alignment">
+                        <div class="idle-icon">◇</div>
+                        <div>MODULE IDLE</div>
+                    </div>
+                    <div class="panel-content" id="content-alignment">
+                        <div class="section-title">PROGRAM ALIGNMENT</div>
+                        <div class="section-desc">
+                            Identified gap in formal training for digital health evaluation and implementation.
+                        </div>
+
+                        <div class="section-label">CURRENT CAPABILITY BASE</div>
+                        <ul>
+                            <li>Thesis research (AI diagnostics) — Western University</li>
+                            <li>Clinical observership (diagnostics + workflow exposure) — Peterborough Regional Health Centre</li>
+                            <li>Medical affairs internship (HEOR + stakeholder communication) — BD</li>
+                        </ul>
+
+                        <div class="section-label">IDENTIFIED GAP</div>
+                        <ul>
+                            <li>Formal health technology evaluation frameworks</li>
+                            <li>Implementation and adoption strategy</li>
+                            <li>Commercialization and scale planning</li>
+                        </ul>
+
+                        <div class="section-label">PROGRAM FIT — MBIOTECH: DIGITAL HEALTH</div>
+                        <ul>
+                            <li>Health technology assessment</li>
+                            <li>Deployment-focused digital health design</li>
+                            <li>Translation from evidence to adoption</li>
+                        </ul>
+
+                        <div class="section-label">COHORT VALUE</div>
+                        <ul>
+                            <li>Cross-context exposure: research, hospital, industry</li>
+                            <li>Experience with real constraints shaping digital health success</li>
+                        </ul>
+
+                        <div class="final-assessment">
+                            FINAL ASSESSMENT: Strong alignment with program objectives and outcomes.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bar">
+            <div class="status">FILE_LOADED // PRIORITY HIGHLIGHTS</div>
+            <div class="actions">
+                <button class="footer-btn" onclick="openModal('modal-archive')">ARCHIVE // FULL CANDIDATE RECORD</button>
+                <button class="footer-btn primary" id="btn-assess">RUN ASSESSMENT</button>
+            </div>
+            <span>AES-256</span>
+        </div>
+    </div>
+
+    <!-- ARCHIVE MODAL -->
+    <div id="modal-archive" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="dots">
+                    <div class="dot red"></div>
+                    <div class="dot yellow"></div>
+                    <div class="dot green"></div>
+                </div>
+                <h3>ARCHIVE // FULL CANDIDATE RECORD</h3>
+                <button class="modal-close" onclick="closeModal('modal-archive')">[X]</button>
+            </div>
+            <div class="modal-body">
+                <div class="archive-section">
+                    <h4>EDUCATION</h4>
+                    <div class="archive-entry">
+                        <div class="entry-title">Western University — Schulich School of Medicine & Dentistry</div>
+                        <div class="entry-subtitle">Bachelor of Medical Sciences (Honours)</div>
+                        <div class="entry-date">Class of 2026</div>
+                        <ul>
+                            <li>Honours Specialization: Microbiology, Immunology & Pathology</li>
+                            <li>Minor: Pharmacology</li>
+                        </ul>
+                    </div>
+                    <div class="archive-entry">
+                        <div class="entry-title">University of Leeds, United Kingdom</div>
+                        <div class="entry-subtitle">International Exchange</div>
+                        <div class="entry-date">Summer 2024</div>
+                        <ul>
+                            <li>First Class Honours</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="archive-section">
+                    <h4>RESEARCH & DIGITAL HEALTH PROJECTS</h4>
+                    <div class="archive-entry">
+                        <div class="entry-title">AI-Assisted Pathology for Perineural Invasion Detection</div>
+                        <div class="entry-subtitle">Thesis Research Student, Western University</div>
+                        <div class="entry-date">Sept 2025 – Present</div>
+                        <ul>
+                            <li>Developed AI-assisted pathology pipeline for PNI detection</li>
+                            <li>Applied self-supervised image embeddings and attention-based neural networks</li>
+                            <li>Evaluated model performance using Dice coefficient and AUROC</li>
+                            <li>Focus on translational deployment in real-world pathology workflows</li>
+                        </ul>
+                    </div>
+                    <div class="archive-entry">
+                        <div class="entry-title">Bacterial Genomics & Antimicrobial Resistance</div>
+                        <div class="entry-subtitle">Research Student, University of Leeds</div>
+                        <div class="entry-date">June 2024 – July 2024</div>
+                        <ul>
+                            <li>Genomic analyses for antimicrobial resistance genes in Salmonella enterica</li>
+                            <li>Bioinformatic workflows: SRA tools, FastQC, SPAdes, QUAST, Prokka, Abricate</li>
+                            <li>Translated genomic data into actionable public health insights</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="archive-section">
+                    <h4>PROFESSIONAL EXPERIENCE</h4>
+                    <div class="archive-entry">
+                        <div class="entry-title">Becton, Dickinson and Company (BD)</div>
+                        <div class="entry-subtitle">Medical Affairs Intern — Mississauga, ON</div>
+                        <div class="entry-date">May 2025 – Sept 2025</div>
+                        <ul>
+                            <li>Drafted HEOR manuscript on cost burden of urinary incontinence complications</li>
+                            <li>Literature reviews across obstetric, pediatric, and cardiac surgery populations</li>
+                            <li>Presented findings to Canadian and North American leadership teams</li>
+                            <li>Supported hospital partnership discussions with Royal Columbian Hospital</li>
+                        </ul>
+                    </div>
+                    <div class="archive-entry">
+                        <div class="entry-title">Peterborough Regional Health Centre</div>
+                        <div class="entry-subtitle">Clinical Observer — Peterborough, ON</div>
+                        <div class="entry-date">May 2024 – June 2024</div>
+                        <ul>
+                            <li>Multidisciplinary rotations: microbiology, pathology, ICU, NICU, oncology</li>
+                            <li>Validated urine drug testing technologies for regional addiction centres</li>
+                            <li>Operated diagnostic platforms: Vitek 2, MALDI-TOF, Atellica, Hematek, I-STAT</li>
+                        </ul>
+                    </div>
+                    <div class="archive-entry">
+                        <div class="entry-title">Shoppers Drug Mart</div>
+                        <div class="entry-subtitle">Pharmacy Assistant — Burlington, ON</div>
+                        <div class="entry-date">July 2021 – August 2023</div>
+                        <ul>
+                            <li>Prescription processing, insurance billing, patient record workflows</li>
+                            <li>Healthcare professional communication for medication/documentation issues</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="archive-section">
+                    <h4>LEADERSHIP & SERVICE</h4>
+                    <div class="archive-entry">
+                        <div class="entry-title">Residence Don</div>
+                        <div class="entry-subtitle">Western University Housing — London, ON</div>
+                        <div class="entry-date">Sept 2023 – Present</div>
+                        <ul>
+                            <li>Led residential community of 40+ students</li>
+                            <li>Designed educational workshops using digital engagement tools</li>
+                            <li>Collaborated with EDI-D, Special Constables, emergency response teams</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="archive-section">
+                    <h4>AWARDS & SCHOLARSHIPS</h4>
+                    <ul>
+                        <li>Western Scholarship of Distinction</li>
+                        <li>AER Global Opportunities Award (Environment & Sustainability)</li>
+                        <li>International Learning Award</li>
+                    </ul>
+                </div>
+
+                <div class="archive-section">
+                    <h4>TECHNICAL SKILLS</h4>
+                    <ul>
+                        <li>AI-assisted image analysis, Bioinformatics pipelines, HEOR</li>
+                        <li>Histopathology workflows, MALDI-TOF, Vitek systems, Atellica, I-STAT</li>
+                        <li>Scientific communication, Cross-disciplinary collaboration</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SYNTHESIS CANVAS -->
+    <canvas id="synthesis-canvas"></canvas>
+
+    <!-- OUTRO LAYER -->
+    <div id="outro-layer"></div>
+
+    <!-- CONTACT LAYER -->
+    <div id="contact-layer">
+        <div class="terminal-container">
+            <div class="terminal-header">
+                <div class="terminal-dot red"></div>
+                <div class="terminal-dot yellow"></div>
+                <div class="terminal-dot green"></div>
+                <span class="terminal-title">CONTACT_VECTORS</span>
+            </div>
+            <div class="contact-body">
+                <h2>// TRANSMISSION_CHANNELS</h2>
+                <div class="contact-item">
+                    <span>EMAIL:</span>
+                    bcarley@uwo.ca
+                </div>
+                <div class="contact-item">
+                    <span>LINKEDIN:</span>
+                    linkedin.com/in/barrettcarley
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loginLayer = document.getElementById('login-layer');
+        const loginId = document.getElementById('login-id');
+        const loginPass = document.getElementById('login-pass');
+        const loginCursor = document.getElementById('login-cursor');
+        const passLine = document.getElementById('pass-line');
+
+        const recordsLayer = document.getElementById('records-layer');
+        const recordsList = document.getElementById('records-list');
+        const accessDeniedMsg = document.getElementById('access-denied');
+
+        const fileLoadingLayer = document.getElementById('file-loading-layer');
+        const loadingBar = document.getElementById('loading-bar');
+
+        const bootScreen = document.getElementById('boot-layer');
+        const bootText = document.getElementById('terminal-output');
+        const mainInterface = document.getElementById('main-interface');
+        const synthesisCanvas = document.getElementById('synthesis-canvas');
+        const outroLayer = document.getElementById('outro-layer');
+        const contactLayer = document.getElementById('contact-layer');
+        const btnAssess = document.getElementById('btn-assess');
+
+        const studentRecords = [
+            { name: "CHEN, MARCUS W.", status: "REDACTED", target: false },
+            { name: "OKONKWO, ADAEZE F.", status: "REDACTED", target: false },
+            { name: "CARLEY, BARRETT", status: "AVAILABLE", target: true },
+            { name: "PETROV, NATALIA S.", status: "REDACTED", target: false },
+            { name: "TANAKA, HIROSHI K.", status: "REDACTED", target: false },
+            { name: "MUELLER, JONAS R.", status: "REDACTED", target: false },
+            { name: "SINGH, PRIYA D.", status: "REDACTED", target: false },
+            { name: "DUBOIS, CLAIRE M.", status: "REDACTED", target: false }
+        ];
+
+        const targetUser = "ADMIN_7291";
+        const targetPass = "********";
+        let userIndex = 0;
+        let passIndex = 0;
+        let loginPhase = 0;
+        let loginComplete = false;
+
+        document.addEventListener('keydown', (e) => {
+            if (loginComplete) return;
+            if (e.key.length > 1 && e.key !== 'Enter') return;
+
+            if (loginPhase === 0) loginPhase = 1;
+
+            if (loginPhase === 1 && userIndex < targetUser.length) {
+                loginId.value += targetUser[userIndex];
+                userIndex++;
+                if (userIndex === targetUser.length) {
+                    loginPhase = 2;
+                    passLine.style.opacity = "1";
+                    loginCursor.style.display = "none";
+                }
+            } else if (loginPhase === 2 && passIndex < targetPass.length) {
+                loginPass.value += targetPass[passIndex];
+                passIndex++;
+                if (passIndex === targetPass.length) {
+                    loginComplete = true;
+                    loginPhase = 3;
+                    setTimeout(() => {
+                        loginLayer.style.opacity = "0";
+                        setTimeout(() => {
+                            loginLayer.style.display = "none";
+                            showRecordsLayer();
+                        }, 1000);
+                    }, 500);
+                }
+            }
+        });
+
+        function showRecordsLayer() {
+            recordsList.innerHTML = '';
+            studentRecords.forEach((student, index) => {
+                const row = document.createElement('div');
+                row.className = `student-row ${student.target ? 'target' : ''}`;
+                row.innerHTML = `
+                    <span class="index">[${String(index + 1).padStart(2, '0')}]</span>
+                    <span class="name">${student.name}</span>
+                    <span class="status">${student.status}</span>
+                    <span class="arrow">→</span>
+                `;
+                row.addEventListener('click', () => handleStudentClick(student));
+                recordsList.appendChild(row);
+            });
+            recordsLayer.style.display = "flex";
+            setTimeout(() => { recordsLayer.style.opacity = "1"; }, 50);
+        }
+
+        function handleStudentClick(student) {
+            if (student.target) {
+                recordsLayer.style.opacity = "0";
+                setTimeout(() => {
+                    recordsLayer.style.display = "none";
+                    showFileLoading();
+                }, 500);
+            } else {
+                accessDeniedMsg.classList.add('show');
+                setTimeout(() => { accessDeniedMsg.classList.remove('show'); }, 1500);
+            }
+        }
+
+        function showFileLoading() {
+            fileLoadingLayer.style.display = "flex";
+            setTimeout(() => { fileLoadingLayer.style.opacity = "1"; }, 50);
+
+            let progress = 0;
+            const loadingInterval = setInterval(() => {
+                progress += Math.random() * 15 + 5;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(loadingInterval);
+                    setTimeout(() => {
+                        fileLoadingLayer.style.opacity = "0";
+                        setTimeout(() => {
+                            fileLoadingLayer.style.display = "none";
+                            runBootSequence();
+                        }, 500);
+                    }, 300);
+                }
+                loadingBar.style.width = progress + "%";
+            }, 200);
+        }
+
+        const bootSequence = [
+            { text: "INITIALIZING SYSTEM KERNEL...", delay: 500 },
+            { text: "LOADING BIOS MODULES [v9.3.1]...", delay: 300 },
+            { text: "> CHECKING MEMORY INTEGRITY... OK", delay: 400, type: "success" },
+            { text: "> MOUNTING FILESYSTEMS... OK", delay: 300, type: "success" },
+            { text: "> ESTABLISHING SECURE CONNECTION...", delay: 800 },
+            { text: "...", delay: 1000 },
+            { text: "ACCESS REQUESTED: USER_ID [BARRETT_C]", delay: 600, type: "highlight" },
+            { text: "VERIFYING BIOMETRIC SIGNATURE...", delay: 1200 },
+            { text: "MATCH CONFIRMED. CLEARANCE LEVEL: 5", delay: 500, type: "success" },
+            { text: "DECRYPTING PROJECT FILES...", delay: 600 },
+            { text: "LOADING INTERFACE...", delay: 1000, type: "success" }
+        ];
+
+        async function runBootSequence() {
+            bootScreen.style.display = "flex";
+            bootScreen.style.opacity = "1";
+            mainInterface.style.opacity = "0";
+            mainInterface.style.pointerEvents = "none";
+
+            for (let line of bootSequence) {
+                await new Promise(r => setTimeout(r, line.delay));
+                const div = document.createElement('div');
+                div.className = `terminal-line ${line.type || ''}`;
+                div.textContent = line.text;
+                bootText.appendChild(div);
+                bootText.scrollTop = bootText.scrollHeight;
+            }
+
+            setTimeout(() => {
+                bootScreen.style.transition = "opacity 1s ease";
+                bootScreen.style.opacity = "0";
+                setTimeout(() => {
+                    bootScreen.style.display = "none";
+                    mainInterface.style.opacity = "1";
+                    mainInterface.style.pointerEvents = "all";
+                }, 1000);
+            }, 1500);
+        }
+
+        function togglePanel(panelId) {
+            const header = document.getElementById(`header-${panelId}`);
+            const idle = document.getElementById(`idle-${panelId}`);
+            const content = document.getElementById(`content-${panelId}`);
+            const statusTag = header.querySelector('.status-tag');
+
+            const isActive = header.classList.contains('active');
+
+            if (isActive) {
+                header.classList.remove('active');
+                content.classList.remove('active');
+                idle.style.display = 'flex';
+                statusTag.textContent = '[LOAD]';
+            } else {
+                header.classList.add('active');
+                idle.style.display = 'none';
+                content.classList.add('active');
+                statusTag.textContent = '[ACTIVE]';
+            }
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) overlay.classList.remove('active');
+            });
+        });
+
+        let isAnimating = false;
+
+        btnAssess.addEventListener('click', () => {
+            if (isAnimating) return;
+            isAnimating = true;
+            btnAssess.disabled = true;
+            btnAssess.textContent = "ASSESSING...";
+
+            mainInterface.style.opacity = "0.2";
+            mainInterface.style.pointerEvents = "none";
+
+            synthesisCanvas.style.opacity = "1";
+            initSynthesisAnimation();
+
+            setTimeout(runOutroSequence, 5000);
+        });
+
+        function initSynthesisAnimation() {
+            const ctx = synthesisCanvas.getContext('2d');
+            synthesisCanvas.width = window.innerWidth;
+            synthesisCanvas.height = window.innerHeight;
+
+            let particles = [];
+            const particleCount = 100;
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * synthesisCanvas.width;
+                    this.y = Math.random() * synthesisCanvas.height;
+                    this.vx = (Math.random() - 0.5) * 2;
+                    this.vy = (Math.random() - 0.5) * 2;
+                    this.size = Math.random() * 3;
+                }
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    if (this.x < 0 || this.x > synthesisCanvas.width) this.vx *= -1;
+                    if (this.y < 0 || this.y > synthesisCanvas.height) this.vy *= -1;
+                }
+                draw() {
+                    ctx.fillStyle = '#0891b2';
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+
+            function animate() {
+                if (!isAnimating) return;
+                ctx.clearRect(0, 0, synthesisCanvas.width, synthesisCanvas.height);
+                ctx.strokeStyle = 'rgba(8, 145, 178, 0.15)';
+                ctx.lineWidth = 1;
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 150) {
+                            ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+                particles.forEach(p => { p.update(); p.draw(); });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        async function runOutroSequence() {
+            isAnimating = false;
+            synthesisCanvas.style.opacity = "0";
+
+            outroLayer.style.cssText = "position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0a0f14; z-index: 99999; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 1; pointer-events: all;";
+            outroLayer.innerHTML = '';
+
+            const terminalContainer = document.createElement('div');
+            terminalContainer.style.cssText = "width: 90%; max-width: 700px; background: #0d1117; border: 1px solid #1e3a5f; border-radius: 8px; overflow: hidden; box-shadow: 0 0 30px rgba(8, 145, 178, 0.15);";
+            
+            const terminalHeader = document.createElement('div');
+            terminalHeader.style.cssText = "background: linear-gradient(90deg, #1e3a5f 0%, #0d1117 100%); padding: 0.65rem 1rem; display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid #1e3a5f;";
+            terminalHeader.innerHTML = `
+                <div style="width: 10px; height: 10px; border-radius: 50%; background: #e11d48;"></div>
+                <div style="width: 10px; height: 10px; border-radius: 50%; background: #eab308;"></div>
+                <div style="width: 10px; height: 10px; border-radius: 50%; background: #059669;"></div>
+                <span style="flex: 1; text-align: center; color: #484f58; font-size: 0.7rem; letter-spacing: 2px;">CANDIDATE_ASSESSMENT</span>
+            `;
+            
+            const terminalBody = document.createElement('div');
+            terminalBody.style.cssText = "padding: 1.25rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; line-height: 1.7;";
+            
+            terminalContainer.appendChild(terminalHeader);
+            terminalContainer.appendChild(terminalBody);
+            outroLayer.appendChild(terminalContainer);
+
+            const outroLines = [
+                { text: "> RUNNING CANDIDATE_ASSESSMENT.exe...", delay: 500, type: "dim" },
+                { text: "> SCANNING PROFILE METRICS...", delay: 800, type: "dim" },
+                { text: "ACADEMIC_RECORD: VERIFIED", delay: 600, type: "success" },
+                { text: "TECHNICAL_COMPETENCIES: VERIFIED", delay: 500, type: "success" },
+                { text: "PROFESSIONAL_EXPERIENCE: VERIFIED", delay: 500, type: "success" },
+                { text: "> CROSS-REFERENCING PROGRAM REQUIREMENTS...", delay: 1000, type: "dim" },
+                { text: "...", delay: 800 },
+                { text: "MATCH FOUND: Master of Biotechnology — Digital Health Technologies", delay: 1200, type: "highlight" },
+                { text: "COMPATIBILITY_INDEX: 97.3%", delay: 600, type: "highlight" },
+                { text: "> ASSESSMENT COMPLETE", delay: 800, type: "success" },
+                { text: "> FORWARDING PROFILE FOR REVIEW...", delay: 1000, type: "dim" }
+            ];
+
+            for (let line of outroLines) {
+                await new Promise(r => setTimeout(r, line.delay));
+                const p = document.createElement('div');
+                p.textContent = line.text;
+                p.style.opacity = "0";
+                p.style.animation = "fadeInUp 0.3s forwards";
+                p.style.color = "#8b949e";
+                if (line.type === 'highlight') p.style.color = '#0891b2';
+                if (line.type === 'success') p.style.color = '#059669';
+                if (line.type === 'dim') p.style.color = '#484f58';
+                terminalBody.appendChild(p);
+            }
+
+            setTimeout(() => {
+                outroLayer.style.transition = "opacity 1.5s ease";
+                outroLayer.style.opacity = "0";
+                setTimeout(() => {
+                    outroLayer.style.display = "none";
+                    contactLayer.style.opacity = "1";
+                    contactLayer.style.pointerEvents = "all";
+                }, 1500);
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>
