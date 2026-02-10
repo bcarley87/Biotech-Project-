@@ -121,31 +121,6 @@ This project is provided for educational and portfolio demonstration purposes.
 **Barrett Carley**  
 - Email: bcarley@uwo.ca  
 - LinkedIn: [linkedin.com/in/barrettcarley](https://linkedin.com/in/barrettcarley)
-- Amazing. Now I want to add a new tab that incorporates features of the 
-others. This new tab is to be an area where I can perform my 5 five 
-validation. I want the tab to be named Model Validation Station. Here I 
-would like the folder feature from the Rare element detection tab. The 
-workflow should be as follows; upload slides/folders.Present a slide viewer 
-to edit/add/delete annotations on selected slide. Select which folds/folders
- are to be used for training and which are to be used for testing. Click a 
-validate button which will prompt thumbnails which have auto selected 
-backround, the user can choose to adjust areas where the backround is 
-incorrectly identified. Once slides have backround correctly selected the 
-user is prompted to begin the 5 fold validation. The validation should begin
- by embeddings slides if they havent been already. Embeddings are labeled 
-based off annotations and fed into the neural network model structure as 
-used in "Rare element detection" tab. Once the model has been trained, it 
-should run on the selected fold for testing producing the heatmap as used in
- the "rare element detection" tab. The model that is trained should be 
-commited to a file in the aplications code/folder and be 
-accessible/selectibe in the other tabs (i.e I want it saved). The process 
-should be able to be repeated with adjustments to which folds serve as 
-training vs testing consistent with how a 5 fold validation is run, saving 
-the model each time. There should be an option to view the testes slides and
- their heatmaps one at a time, These should be saved aswell.Finally,  Is it 
-possible to export these heatmaps/slides into a format I can open in Qupath?
- Ask questions if you have any. 
-
 ---
 
 *Built as a creative supplement to demonstrate technical communication and systems thinking for the UofT MBiotech Digital Health Technologies application.*
