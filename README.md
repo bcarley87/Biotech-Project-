@@ -123,25 +123,4 @@ This project is provided for educational and portfolio demonstration purposes.
 - LinkedIn: [linkedin.com/in/barrettcarley](https://linkedin.com/in/barrettcarley)
 ---
 
-Please modify my existing training code to change only the epoch sampling and batching behavior. Do not refactor the project structure or add new evaluation, metrics, cross-validation, heatmap logic, or UI features. Do not redesign the model or data pipeline. Only change how training tiles are selected and how each epoch constructs batches. Integrate this directly into my current dataloader or training loop with minimal disruption.
-
-My model trains on precomputed Virchow embeddings with binary tile labels (nerve vs non-nerve). Each tile belongs to a slide, and slides vary greatly in total tile count and number of nerves. Some slides contain zero positive tiles. To prevent large slides from dominating optimization, training must be strictly slide-balanced.
-
-During every epoch, each training slide must contribute the same number of tiles. For each slide independently, randomly sample exactly 1,500 tiles per epoch.
-
-Within each slide, aim for an approximate 1:4 positive-to-negative ratio. Use target counts of 300 positives and 1,200 negatives per slide, applied as a best-effort rule:
-	•	If the slide has at least 300 positives, randomly sample 300 positives.
-	•	If the slide has fewer than 300 positives but more than zero, use all available positives and oversample positives with replacement to reach 300.
-	•	If the slide has zero positives, sample only negatives for that slide (1,500 negatives). Never attempt to sample positives when none exist.
-	•	Sample negatives to fill the remaining quota, oversampling with replacement only if necessary.
-
-Sampling must be repeated fresh at the start of every epoch so different tiles are seen over time.
-
-After sampling from all slides, concatenate all sampled indices across slides, shuffle them globally, and form batches using the existing batching logic. Do not change anything about the forward pass, loss computation, backpropagation, optimizer steps, or model architecture.
-
-Implement this efficiently by sampling indices in memory rather than duplicating data. The final result should minimally modify my current codebase and only introduce a slide-balanced sampler or equivalent logic inside the existing epoch loop.
-
-My app already includes advanced settings that allow training parameters to be modified. Make this slide-balanced sampler the default behavior at startup. Set the default configuration values to: tiles_per_slide_per_epoch = 1500 and target_pos_per_slide = 300 (with the remainder negatives). These defaults should automatically apply when the user does not change advanced settings. Do not remove or redesign the advanced settings system. If users override these values, the sampler must respect those overrides. Only set these values as defaults and wire the sampler to read from the existing configuration source.
-
-
 *Built as a creative supplement to demonstrate technical communication and systems thinking for the UofT MBiotech Digital Health Technologies application.*
