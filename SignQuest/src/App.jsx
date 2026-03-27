@@ -9,6 +9,7 @@ const DEFAULT_CONFIG = {
   mode: 'asl-to-english',
   category: 'alphabet',
   quizLength: 10,
+  livesEnabled: true,
 };
 
 export default function App() {
@@ -59,6 +60,7 @@ export default function App() {
         <QuizScreen
           quiz={quiz}
           mode={config.mode}
+          livesEnabled={config.livesEnabled}
           onFinish={handleFinish}
         />
       )}

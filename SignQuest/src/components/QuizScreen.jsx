@@ -1,37 +1,26 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import SignImage from './SignImage';
 
 const MAX_LIVES = 3;
 
-export default function QuizScreen({ quiz, mode, onFinish }) {
+export default function QuizScreen({ quiz, mode, livesEnabled = true, onFinish }) {
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(MAX_LIVES);
-  const [selected, setSelected] = useState(null); // id of selected choice
+  const [selected, setSelected] = useState(null);
   const [answered, setAnswered] = useState(false);
   const [feedback, setFeedback] = useState(null); // 'correct' | 'wrong'
 
   const current = quiz[index];
   const total = quiz.length;
 
-  const advance = useCallback(() => {
-    if (index + 1 >= total || lives <= (feedback === 'wrong' ? 1 : 0)) {
-      const livesLeft = lives - (feedback === 'wrong' ? 1 : 0);
-      onFinish({ score: score + (feedback === 'correct' ? 1 : 0), total, livesLeft: Math.max(0, livesLeft) });
-    } else {
-      setIndex((i) => i + 1);
-      setSelected(null);
-      setAnswered(false);
-      setFeedback(null);
-    }
-  }, [index, total, lives, feedback, score, onFinish]);
-
   useEffect(() => {
     if (!answered) return;
     const timer = setTimeout(() => {
-      const newLives = feedback === 'wrong' ? lives - 1 : lives;
+      const newLives = (livesEnabled && feedback === 'wrong') ? lives - 1 : lives;
       const newScore = feedback === 'correct' ? score + 1 : score;
-      if (index + 1 >= total || newLives <= 0) {
+      const outOfLives = livesEnabled && newLives <= 0;
+      if (index + 1 >= total || outOfLives) {
         onFinish({ score: newScore, total, livesLeft: Math.max(0, newLives) });
       } else {
         setLives(newLives);
@@ -65,10 +54,13 @@ export default function QuizScreen({ quiz, mode, onFinish }) {
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 flex flex-col">
       {/* Sticky header */}
       <header className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-gray-100 px-4 py-3 flex items-center justify-between shadow-sm">
-        <div className="flex items-center gap-1">
-          {Array.from({ length: MAX_LIVES }).map((_, i) => (
-            <span key={i} className={`text-xl transition-all duration-300 ${i < lives ? 'opacity-100' : 'opacity-20 grayscale'}`}>❤️</span>
-          ))}
+        <div className="flex items-center gap-1 min-w-[72px]">
+          {livesEnabled
+            ? Array.from({ length: MAX_LIVES }).map((_, i) => (
+                <span key={i} className={`text-xl transition-all duration-300 ${i < lives ? 'opacity-100' : 'opacity-20 grayscale'}`}>❤️</span>
+              ))
+            : <span className="text-xs font-semibold text-gray-400">No lives</span>
+          }
         </div>
         <span className="text-xs font-semibold text-gray-500">{modeLabel}</span>
         <div className="flex items-center gap-1 text-sm font-bold text-amber-500">

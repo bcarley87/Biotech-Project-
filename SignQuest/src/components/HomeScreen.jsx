@@ -1,5 +1,5 @@
 export default function HomeScreen({ config, onConfigChange, onStart }) {
-  const { mode, category, quizLength } = config;
+  const { mode, category, quizLength, livesEnabled } = config;
 
   function card(active, onClick, children) {
     return (
@@ -20,7 +20,7 @@ export default function HomeScreen({ config, onConfigChange, onStart }) {
     return (
       <button
         onClick={onClick}
-        className={`px-6 py-2 rounded-full border-2 font-semibold transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]
+        className={`px-3 py-2 rounded-full border-2 font-semibold transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] w-full text-center
           ${active
             ? 'border-indigo-500 bg-indigo-500 text-white ring-2 ring-indigo-300'
             : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
@@ -91,8 +91,17 @@ export default function HomeScreen({ config, onConfigChange, onStart }) {
           {/* Quiz Length */}
           <section>
             <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">Quiz Length</p>
+            <div className="grid grid-cols-4 gap-2">
+              {[5, 10, 20, 30].map((n) => pill(quizLength === n, () => onConfigChange('quizLength', n), `${n}`))}
+            </div>
+          </section>
+
+          {/* Lives */}
+          <section>
+            <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">Lives</p>
             <div className="flex gap-3 justify-center">
-              {[5, 10, 20].map((n) => pill(quizLength === n, () => onConfigChange('quizLength', n), `${n} questions`))}
+              {pill(livesEnabled, () => onConfigChange('livesEnabled', true), '❤️ 3 Lives')}
+              {pill(!livesEnabled, () => onConfigChange('livesEnabled', false), '∞ No Lives')}
             </div>
           </section>
 
@@ -107,10 +116,8 @@ export default function HomeScreen({ config, onConfigChange, onStart }) {
 
         {/* Footer */}
         <p className="text-center text-xs text-gray-400 mt-5">
-          Sign images from{' '}
+          Sign media from{' '}
           <a href="https://www.lifeprint.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-indigo-500">lifeprint.com</a>
-          {' & '}
-          <a href="https://www.handspeak.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-indigo-500">handspeak.com</a>
         </p>
       </div>
     </div>

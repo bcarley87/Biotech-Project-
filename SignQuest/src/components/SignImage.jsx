@@ -7,6 +7,7 @@ const SIZE_CLASSES = {
 
 export default function SignImage({ sign, size = 'md', className = '' }) {
   const sizeClass = SIZE_CLASSES[size] || SIZE_CLASSES.md;
+  const isVideo = sign.imageUrl?.endsWith('.mp4');
 
   function handleError(e) {
     e.target.style.display = 'none';
@@ -15,12 +16,24 @@ export default function SignImage({ sign, size = 'md', className = '' }) {
 
   return (
     <div className={`relative inline-flex items-center justify-center ${sizeClass} ${className}`}>
-      <img
-        src={sign.imageUrl}
-        alt={sign.word}
-        className={`${sizeClass} object-contain rounded-xl`}
-        onError={handleError}
-      />
+      {isVideo ? (
+        <video
+          src={sign.imageUrl}
+          className={`${sizeClass} object-contain rounded-xl`}
+          autoPlay
+          loop
+          muted
+          playsInline
+          onError={handleError}
+        />
+      ) : (
+        <img
+          src={sign.imageUrl}
+          alt={sign.word}
+          className={`${sizeClass} object-contain rounded-xl`}
+          onError={handleError}
+        />
+      )}
       <div
         className={`${sizeClass} hidden items-center justify-center rounded-xl bg-indigo-50 border-2 border-indigo-200`}
       >
